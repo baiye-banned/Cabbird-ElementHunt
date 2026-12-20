@@ -1,0 +1,8 @@
+# Build output
+build/
+.vs/
+CMakeUserPresets.json
+*.user
+
+# Local plugin backup
+backup/

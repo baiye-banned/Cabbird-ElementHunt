@@ -1,0 +1,85 @@
+#pragma once
+
+#include "cabbird/unity_adapter.hpp"
+#include "cabbird/hook_manager.hpp"
+#include "cabbird/unity_build_profile.hpp"
+
+#include <Windows.h>
+
+#include <chrono>
+#include <filesystem>
+#include <memory>
+#include <mutex>
+#include <optional>
+#include <stop_token>
+#include <string>
+#include <vector>
+
+namespace cabbird {
+
+struct UnityProfileRuntimeOptions {
+    std::filesystem::path runtime_root;
+    std::string game_id{"ap"};
+    HMODULE game_module{};
+    // Immutable per-generation player and entity sampling cadences. Both are
+    // demand-driven; camera projection remains current on every active entity tick.
+    UnitySnapshotSamplingOptions snapshot_sampling;
+    // Profile lifecycle owns the adapter; render code only borrows it.
+    bool start_frame_clock{true};
+    std::chrono::milliseconds frame_clock_budget{std::chrono::seconds(60)};
+    UnityAdapter::FrameClockFactory frame_clock_factory;
+};
+
+/* The evidence the Unity compatibility page is built from.
+ *
+ * THERE IS ONE KIND OF PROFILE HERE, AND THIS STRUCT IS ALL OF IT.
+ *
+ * `unity_*` is CABBIRD's: the `profiles/<cn|global>/unity-build-profiles.json` document the frame clock
+ * binds against, plus the binding result for every method it declares.  Unity methods are
+ * resolved through IL2CPP metadata (or a prologue-verified RVA), not by pattern scanning --
+ * see unity_build_profile.hpp -- so this is the layer that can report a real build id, a real
+ * profile hash and a real per-method result.
+ *
+ * An upstream `BuildProfile`/`SymbolResolver` layer used to sit beside it: a document whose
+ * `symbols` were byte patterns, scanned against the running module.  This tree shipped no such
+ * document, the scan therefore always produced an empty resolution, and the only consumer was
+ * the diagnostics JSON.  It was deleted rather than left as a second, always-empty answer to
+ * "which build am I on?"; see docs/api-reference/unity-services.md.
+ */
+struct UnityProfileEvidenceSnapshot {
+    std::filesystem::path unity_profile_path;
+    // SHA-256 of the document as it was read, so the page can name the exact data the
+    // binding came from.  Empty when the document could not be read.
+    std::string unity_profile_hash;
+    // Why `unity_profile` is empty: missing file, malformed JSON, entry without an id.
+    std::string unity_profile_error;
+    std::optional<UnityBuildProfile> unity_profile;
+    std::vector<UnityProfileMethodEvidence> unity_methods;
+};
+
+class UnityProfileRuntime final {
+public:
+    explicit UnityProfileRuntime(UnityProfileRuntimeOptions options);
+    ~UnityProfileRuntime();
+
+    UnityProfileRuntime(const UnityProfileRuntime&) = delete;
+    UnityProfileRuntime& operator=(const UnityProfileRuntime&) = delete;
+
+    // An unknown or partial build is a successful degraded start.
+    [[nodiscard]] bool Start(std::stop_token stop_token = {}) noexcept;
+    // A timed-out adapter remains owned and prevents restart until a later Stop drains it.
+    bool Stop(
+        std::chrono::milliseconds timeout = std::chrono::seconds(5)) noexcept;
+
+    [[nodiscard]] bool Started() const noexcept;
+    [[nodiscard]] std::shared_ptr<UnityAdapter> Adapter() const;
+    [[nodiscard]] UnityProfileEvidenceSnapshot Evidence() const;
+    [[nodiscard]] std::string DiagnosticsJson() const;
+    [[nodiscard]] std::vector<HookRecordView> Hooks() const;
+
+private:
+    class Impl;
+    std::unique_ptr<Impl> impl_;
+};
+
+}  // namespace cabbird
