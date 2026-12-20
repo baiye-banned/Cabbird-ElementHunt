@@ -23,13 +23,13 @@ Cabbird 1.6.0 可用的独立插件。按元素分组巡猎两张大地图（100
 
 ## 安装
 
-可直接从 [Releases](https://github.com/baiye-banned/Cabbird-ElementHunt/releases) 下载最新发布包。解压后得到 `ElementHunt` 文件夹，将其放入：
+可直接从 [Releases](https://github.com/baiye-banned/Cabbird-ElementHunt/releases) 下载最新发布包。解压后得到 `ElementHunt` 文件夹，将其放入 `<Cabbird>/plugins/`；最终路径应为：
 
 ```
 <Cabbird>/plugins/ElementHunt/
 ```
 
-目录中应直接包含 `manifest.json`、`plugin.dll`、`locales/`、`profile/` 与 `assets/`。重启或刷新插件管理器后启用“元素微粒巡猎”。
+目录中应直接包含 `manifest.json`、`plugin.dll`、`locales/`、`profile/` 与 `assets/`，不要再套一层 `ElementHunt`。重启或刷新插件管理器后启用“元素微粒巡猎”。
 
 ## 使用
 
