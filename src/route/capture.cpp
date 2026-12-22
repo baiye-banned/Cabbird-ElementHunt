@@ -74,7 +74,7 @@ constexpr bool kRoute = false;
 constexpr std::string_view kContract = "sakuya.capture.v1", kId = "sakuya.capture", kName = "Capture",
                            kConfigId = "capture-settings", kWindowId = "azur-capture";
 #endif
-constexpr std::string_view kVersion = route_capture::kElementHunt ? "1.5.0"
+constexpr std::string_view kVersion = route_capture::kElementHunt ? "1.5.1"
     : route_capture::kWorkKibo || route_capture::kBossKibo ? "0.1.0" : "0.4.4";
 // The builds whose stops come from a fixed choice instead of the route planner and the name lists.
 constexpr bool kFixedRoute = route_capture::kWorkKibo || route_capture::kBossKibo || route_capture::kElementHunt;

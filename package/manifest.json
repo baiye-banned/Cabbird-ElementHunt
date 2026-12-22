@@ -4,8 +4,8 @@
   "name": "Element Hunt",
   "author": "Sakuya / Cabbird",
   "license": "AGPL-3.0-only",
-  "version": "1.5.0",
-  "description": "Hunt small monsters on two maps by element: group ticks select single-element species, while multi-element species are picked individually; after a respawn wait a completed round starts another round.",
+  "version": "1.5.1",
+  "description": "Hunt small monsters on two maps by element: group ticks select single-element species, while multi-element species are picked individually; special individuals are captured, and after a respawn wait a completed round starts another round.",
   "entry": "plugin.dll",
   "api": {
     "major": 1,

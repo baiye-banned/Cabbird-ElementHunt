@@ -3,7 +3,7 @@
   "locale": "zh-CN",
   "messages": {
     "hotkeys.unavailable": "请选择其他快捷键",
-    "plugin.description": "按元素分组巡回两张地图的小怪，组选只勾选单一元素怪物，多元素怪物可展开后逐只选择；一轮结束后等待刷新再自动开始下一轮",
+    "plugin.description": "按元素分组巡回两张地图的小怪，组选只勾选单一元素怪物，多元素怪物可展开后逐只选择；特殊个体自动捕捉；一轮结束后等待刷新再自动开始下一轮",
     "window.title": "元素微粒巡回",
     "points.empty": "目录里没有这张地图的奇波刷新点",
     "status.arrived": "已到达目标点",

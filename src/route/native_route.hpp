@@ -455,8 +455,8 @@ private:
     }
     // Specials and rare species (TDPet.petrare from the profile's rarePetRarity) are never killed.
     static bool Protected(const Row& row){return row.specialType||row.rare;}
-    // What a stop never kills: the boss build kills rare bosses (阿玛尔蒂亚, 柯瑞夏) too and spares only specials.
-    static bool Spared(const Row& row){return route_capture::kElementHunt?false:route_capture::kBossKibo?row.specialType!=0:Protected(row);}
+    // ElementHunt captures every special individual it meets and never kills it; bosses stay out of reach.
+    static bool Spared(const Row& row){return route_capture::kElementHunt?(row.specialType!=0&&!row.boss):route_capture::kBossKibo?row.specialType!=0:Protected(row);}
     bool Rare(Runtime& r,int pet){
         if(pet<=0||!rare_rarity_||rare_rarity_>INT32_MAX)return false;
         if(const auto found=rare_.find(pet);found!=rare_.end())return found->second;
@@ -501,7 +501,7 @@ private:
     }
     bool KillListed(const Row& row,const Settings& s)const{
         if constexpr(route_capture::kElementHunt)
-            return row.hostile&&!row.boss&&std::find(s.huntActive.begin(),s.huntActive.end(),row.petId)!=s.huntActive.end();
+            return row.hostile&&!row.boss&&!row.specialType&&std::find(s.huntActive.begin(),s.huntActive.end(),row.petId)!=s.huntActive.end();
         if constexpr(route_capture::kBossKibo)return BossRow(row,s)&&s.bossKill&&!row.specialType;
         return !route_capture::kWorkKibo&& Named(mode_==6&&s.killTargets.empty()?s.targets:s.killTargets,row.name,row.petId)&&(mode_==6||!CaptureListed(row,s));}
     bool Blocked(const Row& row,const Settings& s)const{return visited_.contains(row.uuid)||(row.boss&&s.skipBoss)||
@@ -701,7 +701,7 @@ private:
             else{
                 ++failed_total_;last_error_=error;const auto count=++attempts_[row.uuid];
                 Note(F("log.capture_failed","Capture failed: {0} ({1})",{row.name,error}));
-                if(count>=(mode_==5||mode_==6?s.spotAttempts:5)&&(!(mode_==5||mode_==6)||!row.specialType))visited_.insert(row.uuid);
+                if(count>=(mode_==5||mode_==6?s.spotAttempts:5)&&(!(mode_==5||mode_==6)||!row.specialType||route_capture::kElementHunt))visited_.insert(row.uuid);
                 else if(mode_!=5&&mode_!=6)target_=row;
             }
             history_.insert(history_.begin(),Json{{"t",TimeText()},{"name",row.name},{"before",std::max(0,row.dex)},
@@ -746,8 +746,7 @@ private:
             return "idle";
         }
         // The kill was queued from a scan; a special type showing up since then still wins: stop and let the next scan capture it.
-        // ElementHunt only kills what the user ticked, so a special variant of a ticked species stays a target.
-        if(!job.weaken&&current->specialType&&!route_capture::kElementHunt){kill_.reset();next_scan_={};return "idle";}
+        if(!job.weaken&&current->specialType){kill_.reset();next_scan_={};return "idle";}
         if(job.weaken&&current->catchable){
             Row row=job.row;static_cast<Creature&>(row)=*current;kill_.reset();
             if constexpr(route_capture::kBossKibo){StartFlight(r,s,row);return "busy|"+T("lua.message_097","Capture submitted; waiting for confirmation");}

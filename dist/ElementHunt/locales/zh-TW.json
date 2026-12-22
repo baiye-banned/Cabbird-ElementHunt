@@ -3,7 +3,7 @@
   "locale": "zh-TW",
   "messages": {
     "hotkeys.unavailable": "此快捷鍵無法使用，請改用其他組合",
-    "plugin.description": "按元素分組巡迴兩張地圖的小怪，組選只勾選單一元素怪物，多元素怪物可展開後逐隻選擇；一輪結束後等待刷新再自動開始下一輪",
+    "plugin.description": "按元素分組巡迴兩張地圖的小怪，組選只勾選單一元素怪物，多元素怪物可展開後逐隻選擇；特殊個體自動捕捉；一輪結束後等待刷新再自動開始下一輪",
     "window.title": "元素微粒巡迴",
     "points.empty": "目錄裡沒有這張地圖的奇波重生點",
     "status.arrived": "已到達目標點",
